@@ -277,46 +277,67 @@ run_as_user() {
     sudo -u "$REAL_USER" env DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/${user_uid}/bus" "$@"
 }
 
-# Register custom keybinding paths in GNOME
-run_as_user gsettings set org.gnome.settings-daemon.plugins.media-keys custom-keybindings \
-"['/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom0/', \
-  '/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom1/', \
-  '/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom2/']"
+KB_SCHEMA="org.gnome.settings-daemon.plugins.media-keys"
+KB_PATH_ROOT="/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings"
 
-# Task Manager (<Ctrl><Shift>Esc)
-run_as_user gsettings set org.gnome.settings-daemon.plugins.media-keys.custom-keybinding:/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom0/ name "'Task Manager'"
-run_as_user gsettings set org.gnome.settings-daemon.plugins.media-keys.custom-keybinding:/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom0/ command "'resources'"
-run_as_user gsettings set org.gnome.settings-daemon.plugins.media-keys.custom-keybinding:/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom0/ binding "'<Shift><Control>Escape'"
+# Add (or update) a custom shortcut without touching existing ones.
+# usage: add_shortcut "Name" "command" "<Super>t"
+# - Re-running the script reuses the slot with the same name instead of duplicating it.
+# - Otherwise it takes the first free customN slot and appends it to the registered list.
+add_shortcut() {
+    local name=$1 cmd=$2 binding=$3
+    local current slot="" path i s
 
-# Helper scripts for Audio Switching
-AUDIO_SCRIPT_DIR="$USER_HOME/.local/bin"
-AUDIO_SCRIPT_LAPTOP="$AUDIO_SCRIPT_DIR/switch-audio-laptop.sh"
-AUDIO_SCRIPT_DOCK="$AUDIO_SCRIPT_DIR/switch-audio-dock.sh"
+    current=$(run_as_user gsettings get "$KB_SCHEMA" custom-keybindings)
 
-sudo -u "$REAL_USER" mkdir -p "$AUDIO_SCRIPT_DIR"
+    for path in $(grep -o "'[^']*'" <<< "$current" | tr -d "'"); do
+        if [[ "$(run_as_user gsettings get "$KB_SCHEMA.custom-keybinding:$path" name)" == "'$name'" ]]; then
+            slot=$path
+            break
+        fi
+    done
 
-sudo -u "$REAL_USER" cat << 'EOF' > "$AUDIO_SCRIPT_LAPTOP"
-#!/bin/bash
-wpctl set-default $(wpctl status | sed -n '/Sinks:/,/Sources:/p' | grep 'Built-in Audio Analog Stereo' | grep -oE '[0-9]+' | head -n1) && notify-send 'Audio Output' 'Switched to Laptop Speakers'
+    if [[ -z "$slot" ]]; then
+        i=0
+        while [[ "$current" == *"custom$i/"* ]]; do i=$((i + 1)); done
+        slot="$KB_PATH_ROOT/custom$i/"
+
+        if [[ "$current" == "@as []" || "$current" == "[]" ]]; then
+            run_as_user gsettings set "$KB_SCHEMA" custom-keybindings "['$slot']"
+        else
+            run_as_user gsettings set "$KB_SCHEMA" custom-keybindings "${current%]}, '$slot']"
+        fi
+    fi
+
+    s="$KB_SCHEMA.custom-keybinding:$slot"
+    run_as_user gsettings set "$s" name "$name"
+    run_as_user gsettings set "$s" command "$cmd"
+    run_as_user gsettings set "$s" binding "$binding"
+    echo "  [+] $name -> $binding"
+}
+
+# Task Manager
+add_shortcut "Task Manager" "resources" "<Shift><Control>Escape"
+
+# Audio output switching: inline commands, no helper scripts on disk.
+# @MATCH@ = text to find in the `wpctl status` Sinks list, @LABEL@ = name shown in the notification.
+AUDIO_CMD_TEMPLATE=$(cat << 'EOF'
+sh -c 'id=$(wpctl status | sed -n "/Sinks:/,/Sources:/p" | grep -F "@MATCH@" | grep -oE "[0-9]+\." | head -n1 | tr -d "."); if [ -n "$id" ]; then wpctl set-default "$id" && notify-send "Audio Output" "Switched to @LABEL@"; else notify-send "Audio Error" "@LABEL@ not connected"; fi'
 EOF
-sudo -u "$REAL_USER" chmod +x "$AUDIO_SCRIPT_LAPTOP"
+)
 
-sudo -u "$REAL_USER" cat << 'EOF' > "$AUDIO_SCRIPT_DOCK"
-#!/bin/bash
-wpctl set-default $(wpctl status | grep -A 5 'Sinks:' | grep 'ThinkPad OneLink Pro Dock Audio Analog Stereo' | grep -oE '[0-9]+\.' | head -n 1 | tr -d '.') && notify-send 'Audio Output' 'Switched to Dock Audio'
-EOF
-sudo -u "$REAL_USER" chmod +x "$AUDIO_SCRIPT_DOCK"
+# usage: audio_switch_cmd "sink name to match" "label for notification"
+audio_switch_cmd() {
+    local cmd=${AUDIO_CMD_TEMPLATE//@MATCH@/$1}
+    printf '%s' "${cmd//@LABEL@/$2}"
+}
 
-
-# Switch to Laptop Audio Output (<Ctrl><Shift>1)
-run_as_user gsettings set org.gnome.settings-daemon.plugins.media-keys.custom-keybinding:/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom1/ name "'Switch to Laptop Audio'"
-run_as_user gsettings set org.gnome.settings-daemon.plugins.media-keys.custom-keybinding:/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom1/ command "'$AUDIO_SCRIPT_LAPTOP'"
-run_as_user gsettings set org.gnome.settings-daemon.plugins.media-keys.custom-keybinding:/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom1/ binding "'<Shift><Control>1'"
-
-# Switch to Dock Audio Output (<Ctrl><Shift>2)
-run_as_user gsettings set org.gnome.settings-daemon.plugins.media-keys.custom-keybinding:/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom2/ name "'Switch to Dock Audio'"
-run_as_user gsettings set org.gnome.settings-daemon.plugins.media-keys.custom-keybinding:/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom2/ command "'$AUDIO_SCRIPT_DOCK'"
-run_as_user gsettings set org.gnome.settings-daemon.plugins.media-keys.custom-keybinding:/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom2/ binding "'<Shift><Control>2'"
+# Match strings are deliberately short prefixes: PipeWire names this sink "Analogue" (British spelling)
+# on some systems, and the dock only exposes a "Digital Stereo (IEC958)" sink unless its analog profile is active.
+add_shortcut "Switch to Laptop Audio" "$(audio_switch_cmd "Built-in Audio Analog" "Laptop Speakers")" "<Shift><Control>1"
+add_shortcut "Switch to Dock Audio"   "$(audio_switch_cmd "ThinkPad OneLink Pro Dock Audio" "Dock Audio")" "<Shift><Control>2"
+add_shortcut "Switch to WI-C200"      "$(audio_switch_cmd "WI-C200" "WI-C200 Headphones")" "<Shift><Control>3"
+add_shortcut "Switch to S3000"      "$(audio_switch_cmd "S3000" "S3000 Headphones")" "<Shift><Control>4"
 
 # General Shortcuts
 run_as_user gsettings set org.gnome.settings-daemon.plugins.media-keys home "['<Super>e']"
