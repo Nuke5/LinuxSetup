@@ -248,7 +248,6 @@ sudo -u "$REAL_USER" mkdir -p "$APP_DIR"
 cd "$APP_DIR"
 
 echo "[+] Fetching AppImages..."
-sudo -u "$REAL_USER" wget -qO Joplin.AppImage "$(get_latest_github_url "laurent22/joplin" "AppImage")"
 sudo -u "$REAL_USER" wget -qO Cryptomator.AppImage "$(get_latest_github_url "cryptomator/cryptomator" "x86_64.AppImage")"
 sudo -u "$REAL_USER" wget -qO Tutanota.AppImage "https://app.tuta.com/desktop/tutanota-desktop-linux.AppImage"
 sudo -u "$REAL_USER" wget -qO EnteAuth.AppImage "https://github.com/ente/ente/releases/download/auth-v4.4.27/ente-auth-v4.4.27-x86_64.AppImage"
