@@ -251,6 +251,7 @@ echo "[+] Fetching AppImages..."
 sudo -u "$REAL_USER" wget -qO Cryptomator.AppImage "$(get_latest_github_url "cryptomator/cryptomator" "x86_64.AppImage")"
 sudo -u "$REAL_USER" wget -qO Tutanota.AppImage "https://app.tuta.com/desktop/tutanota-desktop-linux.AppImage"
 sudo -u "$REAL_USER" wget -qO EnteAuth.AppImage "https://github.com/ente/ente/releases/download/auth-v4.4.27/ente-auth-v4.4.27-x86_64.AppImage"
+sudo -u "$REAL_USER" wget -qO ClamUI.AppImage "https://github.com/linx-systems/clamui/releases/download/v0.6.1/ClamUI-0.6.1-x86_64.AppImage"
 sudo -u "$REAL_USER" wget -qO AppManager.AppImage "https://github.com/kem-a/AppManager/releases/download/v3.8.0/AppManager-3.8.0-anylinux-x86_64.AppImage"
 sudo -u "$REAL_USER" wget -qO iDescriptor.AppImage "https://github.com/iDescriptor/iDescriptor/releases/download/v0.6.2/iDescriptor-v0.6.2-Linux_x86_64.AppImage"
 
