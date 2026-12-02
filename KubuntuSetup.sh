@@ -93,7 +93,7 @@ APT_PKGS=(
     quickemu libopengl0 firefox element-desktop syncthing
     brave-browser i965-va-driver vainfo remmina brave-origin
     librewolf remmina-plugin-rdp remmina-plugin-secret sonobus
-    intel-media-va-driver-non-free gvfs-backends gvfs-fuse
+    intel-media-va-driver-non-free gvfs-backends gvfs-fuse clamav
 )
 
 FLATPAK_PKGS=(
@@ -243,7 +243,7 @@ sudo snap install gramps thunderbird
 sudo systemctl mask tpm2.target
 
 # AppImage Handling
-APP_DIR="$USER_HOME/Apps"
+APP_DIR="$USER_HOME/Applications"
 sudo -u "$REAL_USER" mkdir -p "$APP_DIR"
 cd "$APP_DIR"
 
@@ -254,14 +254,7 @@ sudo -u "$REAL_USER" wget -qO Tutanota.AppImage "https://app.tuta.com/desktop/tu
 sudo -u "$REAL_USER" wget -qO EnteAuth.AppImage "https://github.com/ente/ente/releases/download/auth-v4.4.27/ente-auth-v4.4.27-x86_64.AppImage"
 sudo -u "$REAL_USER" wget -qO AppManager.AppImage "https://github.com/kem-a/AppManager/releases/download/v3.8.0/AppManager-3.8.0-anylinux-x86_64.AppImage"
 sudo -u "$REAL_USER" wget -qO ClamUI.AppImage "https://github.com/linx-systems/clamui/releases/download/v0.6.0/ClamUI-0.6.0-x86_64.AppImage"
-
-# iDescriptor (Logic reinforced for ZIP extraction)
-IDESC_URL=$(get_latest_github_url "iDescriptor/iDescriptor" "AppImage.zip")
-if [ -n "$IDESC_URL" ]; then
-    sudo -u "$REAL_USER" wget -qO iDescriptor.zip "$IDESC_URL"
-    sudo -u "$REAL_USER" unzip -o iDescriptor.zip
-    sudo -u "$REAL_USER" rm iDescriptor.zip
-fi
+sudo -u "$REAL_USER" wget -qO iDescriptor.AppImage "https://github.com/iDescriptor/iDescriptor/releases/download/v0.6.2/iDescriptor-v0.6.2-Linux_x86_64.AppImage"
 
 chmod +x *.AppImage
 # Final ownership sweep to ensure $REAL_USER owns everything in ~/Apps

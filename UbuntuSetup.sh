@@ -89,7 +89,7 @@ APT_PKGS=(
     vlc gimp bridge-utils qpdf mpv pigz btop
     ffmpegthumbnailer fastfetch flatpak gnome-software-plugin-flatpak
     adb virt-manager 7zip grsync qemu-system-x86 ffmpeg libvirt-daemon-system
-    git intel-gpu-tools pdfcrack calibre signal-desktop libssl3t64 
+    git intel-gpu-tools pdfcrack calibre signal-desktop libssl3t64 clamav 
     proton-vpn-gnome-desktop quickemu libopengl0 firefox gnome-tweaks
     element-desktop syncthing brave-browser gnome-sushi i965-va-driver vainfo remmina
     brave-origin librewolf remmina-plugin-rdp remmina-plugin-secret sonobus intel-media-va-driver-non-free
@@ -206,10 +206,10 @@ if is_installed "proton-authenticator"; then echo "[-] proton-authenticator (alr
     download_file "https://proton.me/download/authenticator/linux/ProtonAuthenticator_1.1.6_amd64.deb" "ProtonAuthenticator.deb" "Debian"
 fi
 
-# Ente Auth
-#if is_installed "ente-auth"; then echo "[-] ente-auth (already installed)"; else
-#    download_file "https://github.com/ente/ente/releases/download/auth-v4.4.27/ente-auth-v4.4.27-x86_64.deb" "ente-auth.deb" "Debian"
-#fi
+# clamui-privileged-helper
+if is_installed "clamui-privileged-helper"; then echo "[-] clamui-privileged-helper (already installed)"; else
+    download_file "https://github.com/linx-systems/clamui/releases/download/v0.6.1/clamui-privileged-helper_0.6.1_amd64.deb" "clamui-privileged-helper.deb" "Debian"
+fi
 
 # Quickgui
 if is_installed "quickgui"; then echo "[-] quickgui (already installed)"; else
@@ -252,14 +252,7 @@ sudo -u "$REAL_USER" wget -qO Cryptomator.AppImage "$(get_latest_github_url "cry
 sudo -u "$REAL_USER" wget -qO Tutanota.AppImage "https://app.tuta.com/desktop/tutanota-desktop-linux.AppImage"
 sudo -u "$REAL_USER" wget -qO EnteAuth.AppImage "https://github.com/ente/ente/releases/download/auth-v4.4.27/ente-auth-v4.4.27-x86_64.AppImage"
 sudo -u "$REAL_USER" wget -qO AppManager.AppImage "https://github.com/kem-a/AppManager/releases/download/v3.8.0/AppManager-3.8.0-anylinux-x86_64.AppImage"
-
-# iDescriptor (Logic reinforced for ZIP extraction)
-IDESC_URL=$(get_latest_github_url "iDescriptor/iDescriptor" "AppImage.zip")
-if [ -n "$IDESC_URL" ]; then
-    sudo -u "$REAL_USER" wget -qO iDescriptor.zip "$IDESC_URL"
-    sudo -u "$REAL_USER" unzip -o iDescriptor.zip
-    sudo -u "$REAL_USER" rm iDescriptor.zip
-fi
+sudo -u "$REAL_USER" wget -qO iDescriptor.AppImage "https://github.com/iDescriptor/iDescriptor/releases/download/v0.6.2/iDescriptor-v0.6.2-Linux_x86_64.AppImage"
 
 chmod +x *.AppImage
 # Final ownership sweep to ensure $REAL_USER owns everything in ~/Apps
