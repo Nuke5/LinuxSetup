@@ -243,7 +243,7 @@ sudo snap install gramps thunderbird
 sudo systemctl mask tpm2.target
 
 # AppImage Handling
-APP_DIR="$USER_HOME/Apps"
+APP_DIR="$USER_HOME/Applications"
 sudo -u "$REAL_USER" mkdir -p "$APP_DIR"
 cd "$APP_DIR"
 
@@ -255,7 +255,7 @@ sudo -u "$REAL_USER" wget -qO AppManager.AppImage "https://github.com/kem-a/AppM
 sudo -u "$REAL_USER" wget -qO iDescriptor.AppImage "https://github.com/iDescriptor/iDescriptor/releases/download/v0.6.2/iDescriptor-v0.6.2-Linux_x86_64.AppImage"
 
 chmod +x *.AppImage
-# Final ownership sweep to ensure $REAL_USER owns everything in ~/Apps
+# Final ownership sweep to ensure $REAL_USER owns everything in ~/Applications
 sudo chown -R "$REAL_USER:$REAL_USER" "$APP_DIR"
 
 # Post install app config
