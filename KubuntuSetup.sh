@@ -93,7 +93,7 @@ APT_PKGS=(
     quickemu libopengl0 firefox element-desktop syncthing
     brave-browser i965-va-driver vainfo remmina brave-origin
     librewolf remmina-plugin-rdp remmina-plugin-secret sonobus
-    intel-media-va-driver-non-free gvfs-backends gvfs-fuse clamav
+    intel-media-va-driver-non-free cifs-utils clamav samba
 )
 
 FLATPAK_PKGS=(
@@ -269,15 +269,6 @@ sudo chown root:root /usr/share/polkit-1/actions/com.bitwarden.Bitwarden.policy
 sudo chcon system_u:object_r:usr_t:s0 /usr/share/polkit-1/actions/com.bitwarden.Bitwarden.policy
 
 # --- 8. Configure KDE Settings and shortcuts ---
-# add nautilus
-sudo apt install --no-install-recommends nautilus
-# Prevent core plasma apps from being removed
-sudo apt-mark manual plasma-desktop plasma-workspace sddm kio kio-extras kde-cli-tools
-# removing dolphin
-sudo apt remove dolphin dolphin-plugins
-# Prevent  reinstall of dolphin
-sudo apt-mark hold dolphin
-
 # TO-DO
 # Keyboard shorcuts
 
