@@ -93,7 +93,7 @@ APT_PKGS=(
     quickemu libopengl0 firefox element-desktop syncthing
     brave-browser i965-va-driver vainfo remmina brave-origin
     librewolf remmina-plugin-rdp remmina-plugin-secret sonobus
-    intel-media-va-driver-non-free cifs-utils clamav samba
+    intel-media-va-driver-non-free cifs-utils clamav samba git
 )
 
 FLATPAK_PKGS=(
